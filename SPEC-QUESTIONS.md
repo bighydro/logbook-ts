@@ -1638,3 +1638,20 @@ records, beside its docs; no source was read. Nothing here is decided.
     301 (its #461) and a refusal closed gracefully (its #464) are the Library's pages and server. The
     changelog and the docs agree on each; nothing to answer here but whether a second implementation
     must carry them for 1.2.
+
+## Found while catching up with the reference at 1.3.0 (openlogbook 1.3.0, its release commit 132d1bf, 2026-12-06; its CHANGELOG 1.3.0, rfcs/0049-preview-v1.md, rfcs/0050-document-v1.md, docs/adapters/agents.md, docs/attachments.md)
+
+144. **Not ported, and so not compared: what 1.3.0 changed in readers and writers this implementation
+    does not have.** For the record of what the two implementations were not held to at 132d1bf: the
+    Claude adapter's reading of the export in parts (its #483, #485, #486; the lines it writes are read
+    here, tests/cross-impl.test.ts); `import attachments immich-previews`, the Day page drawing a
+    photo from its preview, and the `immich previews` row of `import attachments status` and `doctor`
+    (its #484; a preview line is read here as the reference's `show` and `stats` read it); the third
+    mail mode of `export crossing` (its #465) and held mail at its gate, a destination's counts and a
+    `policy/owner.json` that is there but unreadable refusing before anything is signed or sent (its
+    #472) are the crossing, `day sign` and the MCP door, not ported. RFC 0050 rule 3 says no reader
+    reads a `document` line but `show`, and its open question 3 asks whether `show` should say one in
+    words of its own; at 132d1bf it prints the one-line summary of a kind it does not
+    know, and so does this implementation. RFC 0049 rule 5 (a reader draws a photo from its standing
+    preview) binds the Day page, which is not ported. Nothing to answer here but whether a second
+    implementation must carry them for 1.3.
