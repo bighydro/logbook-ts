@@ -164,6 +164,7 @@ preview, and a second whose preview is retracted.
 | `preview/v1` and `import attachments immich-previews` (#484, RFC 0049, draft) | read | a preview line is printed and counted as the reference does; the producer, the Day page's photo strips, `import attachments status` and `doctor` are not ported (SPEC-QUESTIONS 144) |
 | All except junk, a third mail mode for the crossing (#465), held mail at its gate, no count beside a destination, a bad `policy/owner.json` fails closed (#472) | not implemented | `export crossing`, `day sign`'s report, the MCP door and the Library are not ported (SPEC-QUESTIONS 144) |
 | Release, formula, tests and dependencies (#487, #471, #470, #474, #478, #479, #480, #481, #482) | not applicable | |
+| A retraction without `seq` (older than this window, found by this catch-up's probes) | not implemented | the reference numbers its row by the line `supersedes` names; `show` here prints `#?` (SPEC-QUESTIONS 145) |
 
 ### Coverage at v1.2.0 (the reference's tag of 21 November 2026, 55c6fbd)
 

@@ -2018,7 +2018,9 @@ describe.skipIf(!ready)(
   () => {
     // An Immich photo line and the preview line `import attachments immich-previews` appends beside it
     // (RFC 0049's example, its photo at tier 1), the preview's file absent from the store as it is
-    // until the run that fetches it; and a second photo whose preview is retracted (RFC 0049 rule 3).
+    // until the run that fetches it; and a second photo whose preview is retracted (RFC 0049 rule 3),
+    // the retraction carrying the `seq` RFC 0003 says it SHOULD (without it the two differ:
+    // SPEC-QUESTIONS 145).
     it("show, the Day, days, people, stats and sources agree", () => {
       const sha = "4edda1b2cc8b65e7e6031485d33ead1349d9e616d6289e49f4c85b886704eb4d";
       const photo = (n: number, at: string): Draft => ({
@@ -2065,6 +2067,7 @@ describe.skipIf(!ready)(
           payload: {
             schema: "retraction/v1",
             supersedes: "00000000-0000-4000-8000-000000000004",
+            seq: 4,
             reason: "a bad preview",
           },
         },
