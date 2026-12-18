@@ -30,3 +30,26 @@ Plain English names inside the code: Logbook, Line, Meta, Note — no metaphors.
 - Temp folders in tests: `mkdtempSync(join(tmpdir(), …))`, removed in `afterEach` with `rmSync(…, { recursive: true, force: true })`.
 - Filesystems: macOS and Windows are case-insensitive by default. Never rely on case to tell files apart.
 - Timezones: the `tz` written by `add` is the string in `logbook.json`. `show` converts `at` to a local clock through Node's built-in `Intl.DateTimeFormat` (ICU ships inside Node; it is not a dependency); nothing else needs a zone database.
+
+## Ending a session
+
+Before you end, leave exactly one end state:
+
+- **DONE:** a pull request is opened or merged. Say what "done" meant.
+- **PARKED:** one line on why, plus the next concrete step.
+- **NEEDS-CARL:** one clear question.
+
+Write it as the last part of your pull request description, starting the line with the state:
+
+```
+PARKED: the supplier's price list has not come. Next: rerun the quote with it.
+```
+
+If there is no pull request, append one line to `sessions/log.md` in `bighydro/holding` (a `claude/` branch and a pull request; it merges itself):
+
+```
+date | repo | account (personal/work, if known) | goal | end state | link
+2026-12-09 | firn-ops | work | check the quote tool's rounding | NEEDS-CARL: round per line or per total? | <link>
+```
+
+That file is on GitHub: no names of people and no private facts in the line. The hourly open-loops sweep reads both places; a session without an end state shows up on Carl's Today page.
