@@ -164,7 +164,12 @@ jobs:
     # tests/cross-impl-entities.test.ts runs RFC 0037's validators, tier rules and `status list` of the
     # reference beside ours on payload variants, on synthetic records and on that record.
     #
-    # Since 2026-11-23 `REFERENCE` is 55c6fbd8, the commit the reference's tag v1.2.0 names,
+    # Since 2026-12-06 `REFERENCE` is 132d1bfa, the reference's release commit of 1.3.0 (the merge
+    # of its #487; no v1.3.0 tag names it at this writing), seventeen commits past 55c6fbd8; none of
+    # them changes what was compared here, and two cases are added for the lines they bring: the
+    # record its `logbook add claude-export` writes from its own synthetic export in parts (#483,
+    # #485, `document/v1` among them) and `preview/v1` beside its photo (#484). Before it:
+    # since 2026-11-23 `REFERENCE` was 55c6fbd8, the commit the reference's tag v1.2.0 names,
     # twenty-five commits past 512170eb; of them these change what is compared here: #440, a
     # `social/v1` act in words in `show` (tests/social-cases.ts, under the rfc0048 flag) and the lines
     # its Instagram adapter writes, read alike on the record it writes from its own synthetic export;
