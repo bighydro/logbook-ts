@@ -1655,3 +1655,10 @@ records, beside its docs; no source was read. Nothing here is decided.
     know, and so does this implementation. RFC 0049 rule 5 (a reader draws a photo from its standing
     preview) binds the Day page, which is not ported. Nothing to answer here but whether a second
     implementation must carry them for 1.3.
+
+145. **What `show` numbers a retraction by when it carries no `seq`.** RFC 0003 gives `seq` (the
+    retracted line's) as SHOULD, "for readers without an id index". Run at 55c6fbd and at 132d1bf on a
+    retraction without it, the reference prints `retracted #<the retracted line's seq>: <reason>`,
+    found by `supersedes`; this implementation prints `retracted #?`, reading `payload.seq` only. Not
+    a change of 1.3.0 (found by this catch-up's probes, older than it), and not changed here. Should
+    RFC 0003 say that a reader numbers the row by the line `supersedes` names, as the reference does?
