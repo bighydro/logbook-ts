@@ -44,6 +44,7 @@ import {
   comparableDayJson,
   comparableDayText,
   cutInsideLastLine,
+  type Draft,
   DUPLICATE_KEYS,
   expectedDays,
   expectedDaysWindows,
@@ -1926,6 +1927,149 @@ describe.skipIf(!ready)(
       const [gaps, before, after] = bracketed(() => reference(root, ["sources", "--gaps"]));
       const at = (now: Date) => gapsText(sourceGaps(root, { now }));
       expect([at(before), at(after)]).toContain(comparableGaps(gaps));
+    }, 300_000);
+  },
+);
+
+/** Every reader both implementations share, on every local day the record's lines fall on. */
+function readersAgree(root: string): void {
+  const written: Line[] = [];
+  for (const month of monthFiles(root))
+    for (const { raw, row } of eachLine(month.file)) {
+      const parsed = parseLine(raw, `${month.rel} line ${row}`);
+      if (!("error" in parsed)) written.push(parsed.line);
+    }
+  expect(verifyLogbook(root).valid).toBe(true);
+  const days = [
+    ...new Set(written.map((l) => localOf(Date.parse(l.at), "Europe/Oslo").day)),
+  ].sort();
+  for (const day of days) {
+    expect(showDay(root, { day }).text, day).toBe(referenceShow(root, day, false));
+    expect(showDay(root, { day, raw: true }).text, `${day} --raw`).toBe(
+      referenceShow(root, day, true),
+    );
+    const text = reference(root, ["day", day]);
+    const json = JSON.parse(reference(root, ["day", day, "--json"])) as unknown;
+    const ours = readDay(root, { day });
+    expect(renderDay(ours), day).toBe(comparableDayText(text));
+    expect(JSON.parse(JSON.stringify(ours)), day).toEqual(comparableDayJson(json));
+  }
+  const rows = readDayRows(root, {});
+  expect(renderDayRows(rows)).toBe(reference(root, ["days"]));
+  expect(rows.rows.map((row) => JSON.parse(JSON.stringify(row)))).toEqual(
+    reference(root, ["days", "--json"])
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => JSON.parse(line) as unknown),
+  );
+  const people = readPeople(root, {});
+  expect(renderPeople(people, {})).toBe(reference(root, ["people"]));
+  expect(JSON.parse(JSON.stringify(people))).toEqual(
+    JSON.parse(reference(root, ["people", "--json"])),
+  );
+  expect(comparableStats(statsText(collectStats(root)), true)).toBe(
+    comparableStats(reference(root, ["stats"]), false),
+  );
+  const [gaps, before, after] = bracketed(() => reference(root, ["sources", "--gaps"]));
+  const at = (now: Date) => gapsText(sourceGaps(root, { now }));
+  expect([at(before), at(after)]).toContain(comparableGaps(gaps));
+}
+
+describe.skipIf(!ready)(
+  "the record the reference writes from the Claude apps' export in parts (its #483, #485) reads alike",
+  () => {
+    // The reference's own synthetic export (`split` of tests/claude_split.py in its clone, run, never
+    // read: a person in Oslo who does not exist), added by `logbook add claude-export` to an empty
+    // record: conversations, projects, memories, reflections, sign-ins, routines and their runs, what
+    // artifacts stored and the artifacts. Its lines are `transcript/v1`, `note/v1`, `event/v1` (a
+    // sign-in and a run, no location) and `document/v1` (RFC 0050, draft), which no reader of the
+    // reference reads but `show` and `stats`. `show` and `show --raw` of every day it wrote on, the
+    // Day, `days`, `people`, `stats` and `sources --gaps` agree, and the chain verifies.
+    it("show, the Day, days, people, stats and sources agree, and the chain verifies", () => {
+      const parts = join(tempDir(), "claude-export");
+      mkdirSync(parts);
+      const made = spawnSync(
+        "uv",
+        [
+          "run",
+          "--project",
+          REF as string,
+          "python",
+          "-I",
+          "-c",
+          "import pathlib, sys; sys.path.insert(0, sys.argv[1]); import claude_split; claude_split.split(pathlib.Path(sys.argv[2]))",
+          join(REF as string, "tests"),
+          parts,
+        ],
+        { cwd: REF, encoding: "utf-8" },
+      );
+      expect(made.status, made.stderr).toBe(0);
+      const root = writeRecord([]);
+      expect(reference(root, ["add", "claude-export", parts])).toContain(
+        "added 19 lines from claude",
+      );
+      readersAgree(root);
+    }, 300_000);
+  },
+);
+
+describe.skipIf(!ready)(
+  "preview/v1 (RFC 0049, draft, its #484) beside its photo reads alike",
+  () => {
+    // An Immich photo line and the preview line `import attachments immich-previews` appends beside it
+    // (RFC 0049's example, its photo at tier 1), the preview's file absent from the store as it is
+    // until the run that fetches it; and a second photo whose preview is retracted (RFC 0049 rule 3).
+    it("show, the Day, days, people, stats and sources agree", () => {
+      const sha = "4edda1b2cc8b65e7e6031485d33ead1349d9e616d6289e49f4c85b886704eb4d";
+      const photo = (n: number, at: string): Draft => ({
+        at,
+        source: "immich",
+        kind: "photo",
+        tier: 1,
+        payload: {
+          schema: "photo/v1",
+          raw_id: `p-${at}`,
+          asset_id: `p-${at}`,
+          library: "immich",
+          file_name: `IMG_${n}.HEIC`,
+        },
+      });
+      const preview = (n: number, seq: number, at: string): Draft => ({
+        at,
+        source: "immich",
+        kind: "preview",
+        tier: 1,
+        payload: {
+          schema: "preview/v1",
+          raw_id: `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}:preview`,
+          photo: {
+            line: `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`,
+            asset_id: `p-${at}`,
+            library: "immich",
+            file_name: `IMG_${n}.HEIC`,
+          },
+          size: "preview",
+          media: { sha256: sha, path: `attachments/${sha}`, bytes: 32, media_type: "image/jpeg" },
+        },
+      });
+      const root = writeRecord([
+        photo(1, "2026-06-10T10:30:00Z"),
+        preview(1, 1, "2026-06-10T10:30:00Z"),
+        photo(2, "2026-06-10T11:30:00Z"),
+        preview(2, 3, "2026-06-10T11:30:00Z"),
+        {
+          at: "2026-06-10T12:00:00Z",
+          source: "manual",
+          kind: "retraction",
+          tier: 1,
+          payload: {
+            schema: "retraction/v1",
+            supersedes: "00000000-0000-4000-8000-000000000004",
+            reason: "a bad preview",
+          },
+        },
+      ]);
+      readersAgree(root);
     }, 300_000);
   },
 );
